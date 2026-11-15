@@ -16,15 +16,11 @@ configuration {
     icon-theme:                 "Papirus";
     disable-history:            false;
     click-to-exit:              true;
-    drun-use-desktop-cache:     true;
+    drun-use-desktop-cache:     false;
 }
 
-/* ===================================================================
- * Variables de Couleurs & Ricing
- * =================================================================== */
 * {
-    /* Couleurs extraites de la screenshot */
-    bg:                         #16171c;
+    bg:                         #070722; /*#16171c;*/
     bg-alt:                     #1e1f28;
     surface:                    rgba(22, 23, 28, 0.95);
     fg:                         #ced1fe;
@@ -33,11 +29,9 @@ configuration {
     accent-hover:               #8d83b7;
     border-col:                 #3f3e52;
 
-    /* Rétro-compatibilité / alias */
     foreground:                 @fg;
     border-color:               @border-col;
 
-    /* Typographie & défauts */
     font:                       "Iosevka Nerd Font 12";
     background-color:           transparent;
     text-color:                 @fg;
@@ -47,7 +41,7 @@ configuration {
  * Fenêtre
  * =================================================================== */
 window {
-/*    transparency:               "real"; */
+    transparency:               "real"; 
     location:                   center;
     anchor:                     center;
     width:                      520px;
@@ -61,9 +55,6 @@ window {
     cursor:                     "default";
 }
 
-/* ===================================================================
- * Conteneur principal
- * =================================================================== */
 mainbox {
     enabled:                    true;
     spacing:                    8px;
@@ -72,9 +63,6 @@ mainbox {
     children:                   [ "inputbar", "listview" ];
 }
 
-/* ===================================================================
- * Barre d'entrée / Recherche
- * =================================================================== */
 inputbar {
     enabled:                    true;
     spacing:                    10px;

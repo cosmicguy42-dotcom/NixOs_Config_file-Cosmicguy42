@@ -38,6 +38,10 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
+  boot.kernelParams = [
+    "i915.enable_psr=0" # Prevent Intel Alder Lake eDP Panel Self Refresh GPU freezes
+  ];
+  boot.kernel.sysctl."kernel.sysrq" = 1;
 
   # Root Filesystem (ext4)
   fileSystems."/" = {
@@ -78,8 +82,7 @@
     enable32Bit = true;
     extraPackages = with pkgs; [
       intel-media-driver # Décodage matériel VA-API pour i5-12450H (Alder Lake)
-      libva-vdpau-driver
-      libvdpau-va-gl
+      vpl-gpu-rt
     ];
   };
 
@@ -157,6 +160,7 @@
   # Wayland variables for Electron/Chromium and default browser
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
+    LIBVA_DRIVER_NAME = "iHD";
     DEFAULT_BROWSER = "${pkgs.librewolf}/bin/librewolf";
     GTK_THEME = "Adwaita-dark";
   };
@@ -262,36 +266,6 @@
       libssh2
     ];
   };
-
-  # Global C/Crypto/Networking headers & pkg-config paths so `cargo build`
-  # works anywhere on the system without requiring a manual shell.nix
-  environment.variables =
-    let
-      devLibs = with pkgs; [
-        openssl
-        nettle
-        gmp
-        libsodium
-        sqlite
-        xz
-        zstd
-        zlib
-        bzip2
-        libpcap
-        pcsclite
-        curl
-        libssh2
-      ];
-    in
-    {
-      PKG_CONFIG_PATH = lib.makeSearchPathOutput "dev" "lib/pkgconfig" devLibs;
-      LIBCLANG_PATH = "${pkgs.llvmPackages.libclang.lib}/lib";
-      BINDGEN_EXTRA_CLANG_ARGS = "-isystem ${pkgs.llvmPackages.libclang.lib}/lib/clang/${lib.versions.major pkgs.llvmPackages.clang.version}/include -isystem ${pkgs.glibc.dev}/include";
-      OPENSSL_DIR = "${pkgs.openssl.dev}";
-      OPENSSL_LIB_DIR = "${pkgs.openssl.out}/lib";
-      OPENSSL_INCLUDE_DIR = "${pkgs.openssl.dev}/include";
-      RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
-    };
 
   # Non-root packet capture (Wireshark / Tshark / Termshark) & Smartcard/Crypto daemon
   programs.wireshark = {

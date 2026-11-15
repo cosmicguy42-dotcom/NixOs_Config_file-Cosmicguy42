@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+# Toggle off if rofi is already open
+if pkill -x rofi; then
+    exit 0
+fi
+
 # Define the options
 LOCK="  Lock"
 LOGOUT="󰍃  Logout"
@@ -10,12 +15,12 @@ SHUTDOWN="󰐥  Shutdown"
 options="$LOCK\n$LOGOUT\n$SUSPEND\n$REBOOT\n$SHUTDOWN"
 
 # Launch rofi
-chosen=$(echo -e "$options" | rofi -dmenu -i -theme ~/.config/rofi/power-theme.rasi -p "Session")
+chosen=$(echo -e "$options" | rofi -x11 -normal-window -dmenu -i -theme ~/.config/rofi/power-theme.rasi -p "Session")
 
 # Execute the chosen command
 case $chosen in
     $LOCK)
-        swaylock ;;
+        hyprlock ;;
     $LOGOUT)
         niri msg action quit ;;
     $SUSPEND)

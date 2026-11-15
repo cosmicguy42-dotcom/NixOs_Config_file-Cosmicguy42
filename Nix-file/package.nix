@@ -26,6 +26,22 @@ let
         -e 's/\bColor\.(m[A-Z]|resolve|smartAlpha|adaptiveOpacity|colorKeyModel|isTransitioning)/NColor.\1/g' \
         -e 's/\btarget: Color\b/target: NColor/g' \
         {} +
+
+      # Remove background pill/box around workspace numbers and color text instead
+      sed -i -E \
+        -e '/^    color: \{$/,/^    \}$/c\    color: "transparent"' \
+        -e 's/NColor\.mOnHover/NColor.mHover/g' \
+        -e 's/NColor\.mOnError/NColor.mError/g' \
+        -e 's/NColor\.resolveOnColorKey\(focusedColor\)/NColor.resolveColorKey(focusedColor)/g' \
+        -e 's/NColor\.resolveOnColorKey\(occupiedColor\)/NColor.resolveColorKey(occupiedColor)/g' \
+        -e 's/NColor\.resolveOnColorKey\(emptyColor\)/Qt.alpha(NColor.resolveColorKey(emptyColor), 0.4)/g' \
+        -e 's/visible: effectsActive && workspace\.isFocused/visible: false/g' \
+        Modules/Bar/Extras/WorkspacePill.qml
+
+      # Disable 2.2x active pill width/height expansion
+      sed -i -E \
+        -e 's/const factor = isActive \? 2\.2 : 1;/const factor = 1;/g' \
+        Modules/Bar/Widgets/Workspace.qml
     '';
   });
 in
@@ -51,91 +67,27 @@ in
     pkgs.termusic 
     steam
     obsidian
+    krita
 
     # --- Terminal UI (TUI) ---
     cava
     peaclock
     cowsay
-
-    # --- Compilers, Rust Toolchain & Build Acceleration ---
-    gcc
-    clang
-    llvm
-    lld
-    mold                     # Ultra-fast linker for Rust
-    sccache                  # Shared compilation cache across Cargo workspaces
-    pkg-config
-    cmake
-    gnumake
-    protobuf
-    python3
-    rustc
-    cargo
-    clippy
-    rustfmt
-    rust-analyzer
-    rustPlatform.rustLibSrc
-    cargo-nextest            # Fast parallel test runner
-    cargo-watch              # Auto-recompile on file save
-    cargo-edit               # cargo add/rm/upgrade utilities
-    cargo-audit              # Security vulnerability scanner for Cargo.lock
-    cargo-expand             # Macro expansion inspector
-    cargo-outdated           # Dependency version checker
-    cargo-flamegraph         # Profiling & flamegraphs
-    cargo-binutils           # LLVM objdump/nm/size wrappers for Rust
-    just                     # Command runner
-    gdb                      # GNU Debugger
-    lldb                     # LLVM Debugger (for Rust debugging)
-
-    # --- Cryptography Libraries & CLI Tools ---
-    openssl
-    nettle
-    gmp
-    libsodium
-    sqlite
-    xz
-    zstd
-    zlib
-    bzip2
-    pcsclite
-    sequoia-sq               # Modern OpenPGP CLI (`sq`) written in Rust
-    age                      # Simple, modern file encryption
-    gnupg                    # GnuPG suite
-    mkcert                   # Zero-config local trusted TLS certificates
-    step-cli                 # Smallstep crypto & X.509/TLS Swiss-army knife
-    wireguard-tools          # WireGuard key & tunnel management (`wg`, `wg-quick`)
-
-    # --- Networking & Packet Analysis ---
-    libpcap
-    wireshark
-    tcpdump
-    nmap
-    rustscan                 # Fast port scanner in Rust
-    socat                    # Multipurpose relay (TCP/UDP/UNIX/TLS sockets)
-    netcat-gnu               # Classic netcat (`nc`)
-    iperf3                   # Network bandwidth measurement
-    mtr                      # Network diagnostic traceroute
-    dnsutils                 # `dig`, `nslookup`, `nsupdate`
-    whois
-    iproute2                 # `ip`, `ss`, `tc`, `bridge` (network namespaces & traffic control)
-    ethtool
-    nftables
-    conntrack-tools
-    arti                     # Tor implementation in Rust (`arti`)
-    tor                      # Standard Tor daemon/relay
-    xh                       # Fast HTTP/HTTPS/TLS CLI client in Rust
-    websocat                 # CLI WebSocket client/server debugger in Rust
+    ttyper
+    fastfetch
 
     # --- Code & Text Editors ---
     neovim
+    emacs-pgtk
     vscodium
-    micro
 
     # --- Version Control ---
     lazygit
     git
 
-    dwm
+    # --- Terminal ---
+    kitty
+    ghostty
 
     # --- Hypr Desktop Ecosystem ---
     noctalia-shell-pkg
@@ -143,7 +95,6 @@ in
     hyprpicker
     xwayland-satellite       # XWayland outside-of-process bridge for Niri
     fuzzel                   # Minimalist Wayland application launcher
-    kitty                    # Default terminal emulator
     waybar                   # Wayland status bar
     rofi                     # Application launcher & window switcher
     wofi                     # Alternative Wayland app launcher
@@ -164,7 +115,17 @@ in
     playerctl                # Media player CLI controller
     networkmanagerapplet     # NetworkManager systray (nm-applet)
     kdePackages.polkit-kde-agent-1 # Polkit authentication GUI agent
-    obs-studio
+    (pkgs.symlinkJoin {
+      name = "obs-studio";
+      paths = [ pkgs.obs-studio ];
+      buildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/obs \
+          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
+        wrapProgram $out/bin/obs-nvenc-test \
+          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
+      '';
+    })
     inotify-tools
     wlogout
     wl-screenrec
@@ -182,6 +143,13 @@ in
     yazi                     # Terminal File Manager
 
     # --- Essential CLI Utilities ---
+    gcc
+    nmap
+    glow
+    mdcat
+    bat
+    multimarkdown
+    shellcheck
     cifs-utils
     curl
     wget
@@ -195,6 +163,24 @@ in
     zip
     htop
     btop
-    fastfetch
+
+
+    (pkgs.symlinkJoin {
+      name = "obs-studio";
+      paths = [ pkgs.obs-studio ];
+      buildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/obs \
+          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
+        wrapProgram $out/bin/obs-nvenc-test \
+          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
+      '';
+    })
+
+
+  ];
+  fonts.packages = with pkgs; [
+    symbola
+    nerd-fonts.symbols-only # Use 'nerdfonts' instead if on an older Nix channel
   ];
 }
