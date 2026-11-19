@@ -1,6 +1,6 @@
 # ==============================================================================
 # NixOS Main Configuration: config.nix
-# Modular setup importing ./package.nix
+# System-level configuration (User packages & tools moved to ./home.nix)
 # ==============================================================================
 
 {
@@ -16,9 +16,6 @@
   imports = [
     # Automatically detected hardware modules (do not remove)
     (modulesPath + "/installer/scan/not-detected.nix")
-
-    # Modular package list
-    ./package.nix
   ];
 
   # Provide default for inputs so this file can be built both with and without Flakes
@@ -59,13 +56,14 @@
     ];
   };
 
+  swapDevices = [ ];
+  zramSwap.enable = true;
+
   programs.direnv = {
     enable = true;
     silent = true;
     nix-direnv.enable = true; # Ajoute un système de cache très rapide pour Nix
   };
-  swapDevices = [ ];
-  zramSwap.enable = true;
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
@@ -142,20 +140,18 @@
   };
 
   services.xserver.xkb = {
-    layout = "fr";
+    layout = "fr,us";
     variant = "";
+    options = "grp:alt_shift_toggle";
   };
   console.keyMap = "fr";
 
   # ----------------------------------------------------------------------------
-  # 5. Desktop Environment: Niri & Display Manager
+  # 5. Desktop Environment: Niri, Hyprland, Mango & Display Manager
   # ----------------------------------------------------------------------------
-  programs.niri= {
-    enable = true;
-  };
-  programs.hyprland = {
-    enable = true;
-  };
+  programs.niri.enable = true;
+  programs.hyprland.enable = true;
+  programs.mango.enable = true;
 
   # Wayland variables for Electron/Chromium and default browser
   environment.sessionVariables = {
@@ -165,7 +161,7 @@
     GTK_THEME = "Adwaita-dark";
   };
 
-  # Default browser associations
+  # System fallback MIME associations (keeps ~/.config/mimeapps.list writable)
   xdg.mime = {
     enable = true;
     defaultApplications = {
@@ -204,7 +200,7 @@
   };
 
   programs.dconf.enable = true;
-  
+
   # Flatpak support
   services.flatpak.enable = true;
 
@@ -246,6 +242,18 @@
   ];
   environment.localBinInPath = true;
 
+  # Minimal system-wide packages (User apps are in ./home.nix)
+  environment.systemPackages = with pkgs; [
+    git
+    curl
+    wget
+    cifs-utils
+    sddm-astronaut
+    gnome-themes-extra
+    glib
+    gsettings-desktop-schemas
+  ];
+
   # Dynamic linker support for prebuilt binaries & Rust proc-macros/targets
   programs.nix-ld = {
     enable = true;
@@ -274,8 +282,18 @@
   };
   services.pcscd.enable = true;
 
+  programs.appimage = {
+    enable = true;
+    binfmt = true; # Lets you run ./osu.AppImage or double-click any AppImage directly
+    package = pkgs.appimage-run.override {
+      extraPkgs = pkgs: [
+        pkgs.icu
+      ];
+    };
+  };
+
   # ----------------------------------------------------------------------------
-  # 9. Editor Preferences (Neovim default, Vim removed)
+  # 9. Editor Preferences (Neovim default, keeps LazyVim in ~/.config/nvim intact)
   # ----------------------------------------------------------------------------
   programs.neovim = {
     enable = true;
@@ -292,29 +310,30 @@
   services.upower.enable = true;
   programs.fish.enable = true;
 
-  #Automatic updating
+  # Automatic updating
   system.autoUpgrade.enable = true;
   system.autoUpgrade.dates = "weekly";
 
-  #Automatic cleanup
+  # Automatic cleanup
   nix.gc.automatic = true;
   nix.gc.dates = "daily";
   nix.gc.options = "--delete-older-than 10d";
   nix.settings.auto-optimise-store = true;
 
-
   # ----------------------------------------------------------------------------
-  # 11. Fonts (Nerd Fonts & Icons for Waybar, Kitty, Neovim)
+  # 10. Fonts (Nerd Fonts & Icons for Waybar, Kitty, Neovim)
   # ----------------------------------------------------------------------------
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
+    nerd-fonts.symbols-only
     font-awesome
     noto-fonts
     noto-fonts-color-emoji
+    symbola
   ];
 
   # ----------------------------------------------------------------------------
-  # 12. NixOS System Release Version
+  # 11. NixOS System Release Version
   # ----------------------------------------------------------------------------
   system.stateVersion = "26.05";
 }

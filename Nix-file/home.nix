@@ -1,4 +1,8 @@
-{ pkgs, inputs, ... }:
+# ==============================================================================
+# Home Manager Configuration: home.nix (User: mwx)
+# ==============================================================================
+
+{ config, pkgs, inputs, ... }:
 
 let
   zen-browser-pkg = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -46,10 +50,17 @@ let
   });
 in
 {
+  home.username = "mwx";
+  home.homeDirectory = "/home/mwx";
+  home.stateVersion = "26.05";
+
+  # Let Home Manager manage itself
+  programs.home-manager.enable = true;
+
   # ----------------------------------------------------------------------------
-  # System Packages Configuration
+  # User Packages (Moved from package.nix)
   # ----------------------------------------------------------------------------
-  environment.systemPackages = with pkgs; [
+  home.packages = with pkgs; [
     # --- Web Browsers ---
     librewolf
     zen-browser-pkg
@@ -64,7 +75,6 @@ in
 
     # --- Media, Gaming & Notes ---
     spotify
-    pkgs.termusic 
     steam
     obsidian
     krita
@@ -77,19 +87,17 @@ in
     fastfetch
 
     # --- Code & Text Editors ---
-    neovim
     emacs-pgtk
     vscodium
 
     # --- Version Control ---
     lazygit
-    git
 
     # --- Terminal ---
     kitty
     ghostty
 
-    # --- Hypr Desktop Ecosystem ---
+    # --- Hypr / Niri / Wayland Desktop Ecosystem ---
     noctalia-shell-pkg
     quickshell
     hyprpicker
@@ -129,10 +137,6 @@ in
     inotify-tools
     wlogout
     wl-screenrec
-    sddm-astronaut            # SDDM Theme
-    gnome-themes-extra # Fournit Adwaita-dark
-    glib               # Fournit la commande gsettings
-    gsettings-desktop-schemas
 
     # --- GUI Utilities & File Management ---
     kdePackages.dolphin      # KDE File Manager
@@ -150,9 +154,6 @@ in
     bat
     multimarkdown
     shellcheck
-    cifs-utils
-    curl
-    wget
     tree
     ripgrep
     fd
@@ -163,24 +164,5 @@ in
     zip
     htop
     btop
-
-
-    (pkgs.symlinkJoin {
-      name = "obs-studio";
-      paths = [ pkgs.obs-studio ];
-      buildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/obs \
-          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
-        wrapProgram $out/bin/obs-nvenc-test \
-          --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
-      '';
-    })
-
-
-  ];
-  fonts.packages = with pkgs; [
-    symbola
-    nerd-fonts.symbols-only # Use 'nerdfonts' instead if on an older Nix channel
   ];
 }

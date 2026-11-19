@@ -22,7 +22,8 @@ if status is-interactive
     alias n='source ~/.config/fish/config.fish'
 
     alias rebuild='sudo nixos-rebuild switch --flake /etc/nixos'
-    alias package='sudo nvim /etc/nixos/package.nix'
+    alias package='sudo nvim /etc/nixos/home.nix'
+    alias home='sudo nvim /etc/nixos/home.nix'
 
     alias cr='cargo run'
     alias cc='cargo check'
