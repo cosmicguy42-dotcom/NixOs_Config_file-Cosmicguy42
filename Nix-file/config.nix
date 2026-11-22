@@ -293,17 +293,7 @@
   };
 
   # ----------------------------------------------------------------------------
-  # 9. Editor Preferences (Neovim default, keeps LazyVim in ~/.config/nvim intact)
-  # ----------------------------------------------------------------------------
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
-  };
-
-  # ----------------------------------------------------------------------------
-  # 10. Additional System Services
+  # 9. Additional System Services
   # ----------------------------------------------------------------------------
   virtualisation.docker.enable = true;
   services.udisks2.enable = true;
@@ -330,6 +320,7 @@
     noto-fonts
     noto-fonts-color-emoji
     symbola
+    orbitron
   ];
 
   # ----------------------------------------------------------------------------

@@ -15,14 +15,14 @@ SHUTDOWN="󰐥  Shutdown"
 options="$LOCK\n$LOGOUT\n$SUSPEND\n$REBOOT\n$SHUTDOWN"
 
 # Launch rofi
-chosen=$(echo -e "$options" | rofi -x11 -normal-window -dmenu -i -theme ~/.config/rofi/power-theme.rasi -p "Session")
+chosen=$(echo -e "$options" | rofi -dmenu -i -theme ~/.config/rofi/power-theme.rasi -p "Session")
 
 # Execute the chosen command
 case $chosen in
     $LOCK)
         hyprlock ;;
     $LOGOUT)
-        niri msg action quit ;;
+        hyprctl msg action quit ;;
     $SUSPEND)
         systemctl suspend ;;
     $REBOOT)

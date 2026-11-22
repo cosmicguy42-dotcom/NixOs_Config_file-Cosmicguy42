@@ -1,19 +1,9 @@
 format = """
-[](fg:#1e1e2e)\
-$username\
-[](fg:#1e1e2e bg:#89b4fa)\
-$hostname\
-[](fg:#89b4fa)\
+(fg: #000000 bg:#89b4fa)\
 $directory\
-$git_branch\
-$git_status\
-$line_break\
-[](fg:#89b4fa)\
 $character\
-[](fg:#89b4fa) """
+(bg:#89b4fa) """
 
-#right_format = """$cmd_duration"""
-#add_newline = false
 
 [username]
 show_always = false
@@ -27,7 +17,7 @@ style = "bg:#89b4fa fg:#1e1e2e bold"
 format = '[ $hostname ]($style)'
 
 [directory]
-style = "fg:#cdd6f4 bold"
+style = "bg:#89b4fa fg:#1e1e2e bold"
 format = "[ $path ]($style)"
 truncation_length = 3
 
@@ -35,8 +25,3 @@ truncation_length = 3
 success_symbol = "[❯](bg:#89b4fa fg:#1e1e2e bold)"
 error_symbol = "[❯](bg:#f38ba8 fg:#1e1e2e bold)"
 format = "$symbol"
-
-[cmd_duration]
-min_time = 0
-show_milliseconds = true
-format = "[󰥔 ](fg:#cdd6f4)[](fg:#89b4fa)[time: $duration](bg:#89b4fa fg:#1e1e2e bold)[](fg:#89b4fa)[ 󰄾](fg:#cdd6f4)"

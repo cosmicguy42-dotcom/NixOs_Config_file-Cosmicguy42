@@ -1,6 +1,6 @@
 * {
     /* Thème extrait de la screenshot */
-    bg: #16171c;          /* Fond sombre */
+    bg: #0A0C1C;          /* Fond sombre */
     bg-alt: #1e1f28;      /* Surface secondaire */
     fg: #ced1fe;          /* Texte clair lavande */
     accent: #8d83b7;      /* Barre de sélection lavande/violet */
@@ -8,7 +8,7 @@
 
     background-color: transparent;
     text-color: @fg;
-    font: "Iosevka Nerd Font 12";
+    font: "JetBrainsMono Nerd Font 11";
 }
 
 window {
@@ -37,7 +37,6 @@ inputbar {
 
 prompt {
     text-color: @accent;
-    font: "Iosevka Nerd Font Bold 12";
 }
 
 listview {

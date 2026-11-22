@@ -12,7 +12,7 @@ configuration {
     display-window:             "ディスプレイ";
     drun-display-format:        "{name}";
     window-format:              "{w} · {c} · {t}";
-    font:                       "Iosevka Nerd Font 12";
+    font:                       "JetBrainsMono Nerd Font 12";
     icon-theme:                 "Papirus";
     disable-history:            false;
     click-to-exit:              true;
@@ -32,7 +32,7 @@ configuration {
     foreground:                 @fg;
     border-color:               @border-col;
 
-    font:                       "Iosevka Nerd Font 12";
+    font:                       "JetBrainsMono Nerd Font 12";
     background-color:           transparent;
     text-color:                 @fg;
 }
@@ -44,7 +44,7 @@ window {
     transparency:               "real"; 
     location:                   center;
     anchor:                     center;
-    width:                      520px;
+    width:                      420px;
     x-offset:                   0px;
     y-offset:                   0px;
     enabled:                    true;
@@ -79,7 +79,7 @@ prompt {
     enabled:                    true;
     background-color:           transparent;
     text-color:                 @accent;
-    font:                       "Iosevka Nerd Font Bold 12";
+    font:                       "JetBrainsMono Nerd Font Bold 12";
 }
 
 entry {

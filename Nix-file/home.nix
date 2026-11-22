@@ -63,7 +63,6 @@ in
   home.packages = with pkgs; [
     # --- Web Browsers ---
     librewolf
-    zen-browser-pkg
     helium-pkg
 
     # --- Messages & Communication ---
@@ -91,11 +90,12 @@ in
     vscodium
 
     # --- Version Control ---
+    git
     lazygit
 
     # --- Terminal ---
     kitty
-    ghostty
+    starship
 
     # --- Hypr / Niri / Wayland Desktop Ecosystem ---
     noctalia-shell-pkg
@@ -139,7 +139,6 @@ in
     wl-screenrec
 
     # --- GUI Utilities & File Management ---
-    kdePackages.dolphin      # KDE File Manager
     kdePackages.ark          # Archive manager
     nautilus                 # GNOME File Manager
     qimgv                    # Image Viewer
@@ -165,4 +164,14 @@ in
     htop
     btop
   ];
+
+  # ----------------------------------------------------------------------------
+  # Editor Preferences (Neovim default, keeps ~/.config/nvim free for custom configs)
+  # ----------------------------------------------------------------------------
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
 }

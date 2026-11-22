@@ -1,0 +1,133 @@
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-weight: bold;
+    font-size: 11px;
+    border: none;
+    border-radius: 0px;
+    min-height: 0px;
+}
+
+/* Thème : Cherry Midnight (Fond noir, Texte #85b6ff) */
+window#waybar {
+    background-color: #0A0C1C;
+    transition: background-color 0.3s ease;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    padding: 0px 0px;
+}
+
+
+#workspaces button,
+#tags button {
+    padding-right: 5px;
+    padding-left: 3px;
+    /*padding: 0px 5px; */
+    margin: 0px;
+    color: #888888;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+#workspaces button.empty,
+#workspaces button.hidden,
+#tags button:not(.occupied):not(.focused) {
+    color: #888888;
+    opacity: 0.35;
+}
+
+#workspaces button:hover,
+#tags button:hover {
+    color: #ffffff;
+    opacity: 1;
+    background: #33333f;
+}
+
+#workspaces button.active,
+#workspaces button.focused,
+#tags button.focused {
+    background: transparent;
+    
+    color: #ffffff;
+}
+
+#workspaces button.urgent,
+#tags button.urgent {
+    color: #ff568e;
+    border-bottom: 2px solid alpha(#ff568e, 0.75);
+    animation: blink 0.8s step-end infinite;
+}
+
+#window {
+    padding: 0px 5px;
+}
+
+#clock,
+#custom-dnd,
+#language,
+#bluetooth,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#cpu,
+#memory,
+#tray,
+#custom-power {
+    padding: 0px 6px;
+    color: #ffffff;
+}
+
+
+#clock {
+    font-size: 12px;
+}
+
+#battery {
+    background-color: alpha(@secondary, 0.20);
+    border-radius: 0px;
+    margin: 4px 0;
+    padding: 0px 10px;
+}
+
+#battery.charging,
+#battery.plugged {
+ /*   color: #64de83; */
+}
+
+#battery.warning:not(.charging) {
+    color: #efff73;
+}
+
+#battery.critical:not(.charging) {
+    color: #ff568e;
+    animation: blink 1s step-end infinite;
+}
+
+#cpu.warning,
+#memory.warning {
+    color: #efff73;
+}
+
+#cpu.critical,
+#memory.critical {
+    color: #ff568e;
+}
+
+#pulseaudio.muted {
+    color: #ff568e;
+}
+
+#network.disconnected {
+    color: alpha(#ffffff, 0.40);
+}
+
+
+
+tooltip {
+    background-color: #000000;
+    border: 1px solid alpha(#85b6ff, 0.20);
+    color: #ffffff;
+}

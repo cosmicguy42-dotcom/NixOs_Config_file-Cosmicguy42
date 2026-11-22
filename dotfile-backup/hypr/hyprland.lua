@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Hyprland Lua Configuration (~/.config/hypr/hyprland.lua)
--- Layout: French (AZERTY) | Corners: Square (rounding = 0) | Keybinds: Niri
+-- Layout: US (QWERTY) / French (AZERTY) | Corners: Square (rounding = 0) | Keybinds: Niri
 -- =============================================================================
 
 ------------------
@@ -18,7 +18,7 @@ hl.monitor({
 -------------------
 local function start_kb_notify()
 	hl.exec_cmd(
-		[[sh -c 'pkill -f "^nc -U .*socket2\.sock"; last=""; nc -U "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" | while IFS= read -r line; do case "$line" in activelayout\>\>*) layout="${line#*,}"; if [ "$layout" != "$last" ]; then last="$layout"; notify-send -u low -t 1500 -h string:x-dunst-stack-tag:kb-layout "Keyboard Layout" "$layout"; if [ "$layout" = "French" ]; then hyprctl switchxkblayout all 0 >/dev/null; else hyprctl switchxkblayout all 1 >/dev/null; fi; fi;; esac; done']]
+		[[sh -c 'pkill -f "^nc -U .*socket2\.sock"; last=""; nc -U "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" | while IFS= read -r line; do case "$line" in activelayout\>\>*) layout="${line#*,}"; if [ "$layout" != "$last" ]; then last="$layout"; notify-send -u low -t 1500 -h string:x-dunst-stack-tag:kb-layout "Keyboard Layout" "$layout"; if [ "$layout" = "French" ]; then hyprctl switchxkblayout all 1 >/dev/null; else hyprctl switchxkblayout all 0 >/dev/null; fi; fi;; esac; done']]
 	)
 end
 
@@ -44,9 +44,9 @@ hl.env("HYPRCURSOR_SIZE", "12")
 -----------------------
 hl.config({
 	general = {
-		gaps_in = 1,
-		gaps_out = 4,
-		border_size = 2,
+		gaps_in = 0,
+		gaps_out = 0,
+		border_size = 1,
 
 		col = {
 			active_border = "rgba(7fc8ffff)",
@@ -66,7 +66,7 @@ hl.config({
 		inactive_opacity = 0.93,
 
 		shadow = {
-			enabled = false,
+			enabled = true,
 			range = 30,
 			render_power = 3,
 			color = "rgba(00000077)",
@@ -147,7 +147,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = 
 ---------------------------------------
 hl.config({
 	input = {
-		kb_layout = "fr, us",
+		kb_layout = "us, fr",
 		kb_variant = "",
 		kb_model = "",
 		kb_options = "grp:alt_shift_toggle",
