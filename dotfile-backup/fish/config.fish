@@ -38,7 +38,7 @@ if status is-interactive
 
     alias agy='agy --dangerously-skip-permissions'
 
-    alias rust="cd ~/Programming/Rust-Code/"
+    alias rust="cd ~/dev/Rust-Code/"
     alias cwm="cd ~/.config/chadwm/"
 
     alias ls='ls -l --color=auto'
