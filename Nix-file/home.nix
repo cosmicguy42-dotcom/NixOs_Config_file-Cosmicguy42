@@ -2,7 +2,7 @@
 # Home Manager Configuration: home.nix (User: mwx)
 # ==============================================================================
 
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
   zen-browser-pkg = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -72,16 +72,23 @@ in
     # --- Productivity & Office ---
     libreoffice
 
-    # --- Media, Gaming & Notes ---
+    # --- Media, Gaming, Art & Notes ---
     spotify
     steam
+    prismlauncher
     obsidian
     krita
+    mypaint
 
-    # --- Terminal UI (TUI) ---
+    # --- Terminal UI (TUI) & Fun CLI ---
     cava
     peaclock
     cowsay
+    figlet
+    pfetch
+    pipes
+    pipes-rs
+    bluetui
     ttyper
     fastfetch
 
@@ -93,8 +100,12 @@ in
     git
     lazygit
 
-    # --- Terminal ---
+    # --- Terminal, Shells & Multiplexer ---
     kitty
+    foot
+    tmux
+    zsh
+    dash
     starship
 
     # --- Hypr / Niri / Wayland Desktop Ecosystem ---
@@ -109,12 +120,17 @@ in
     dunst                    # Lightweight notification daemon
     libnotify                # Notification sender (notify-send)
     swaybg                   # Wayland wallpaper manager
+    awww                     # Animated Wayland wallpaper daemon
     waypaper                 # GUI wallpaper selector
     hyprpaper                # Alternative Wayland wallpaper utility
     hyprlock                 # Screen locker
     hypridle                 # Idle daemon for auto-sleep / auto-lock
     swaylock-effects         # Screen locker with effects
     wl-clipboard             # Wayland CLI clipboard utilities
+    wl-clip-persist          # Keep Wayland clipboard alive after app closes
+    wlr-randr                # wlroots output / display configuration (dwl)
+    wev                      # Wayland event viewer
+    woomer                   # Wayland screen zoomer (dwl)
     grim                     # Screenshot tool for Wayland
     slurp                    # Region selector for grim
     pavucontrol              # Volume control GUI
@@ -138,16 +154,52 @@ in
     wlogout
     wl-screenrec
 
+    # --- X11 / dwm / chadwm / st Ecosystem ---
+    feh                      # X11 wallpaper setter
+    maim                     # X11 screenshot utility
+    xclip                    # X11 clipboard CLI
+    xcolor                   # X11 color picker
+    dmenu                    # Suckless X11 launcher
+    picom                    # X11 compositor
+    eww                      # ElKowars wacky widgets (chadwm)
+    xsetroot                 # X11 root window status (dwm-bar / chadwm bar.sh)
+    xrandr                   # X11 display configuration
+    xinit                    # startx / xinit support
+    xrdb                     # X resources manager
+
     # --- GUI Utilities & File Management ---
     kdePackages.ark          # Archive manager
     nautilus                 # GNOME File Manager
+    lxqt.pcmanfm-qt          # Lightweight Qt File Manager
     qimgv                    # Image Viewer
     mpv                      # Video Player
     yazi                     # Terminal File Manager
 
-    # --- Essential CLI Utilities ---
+    # --- Development, Compilers, Build & Debugging Tools ---
     gcc
+    (lib.lowPrio clang)
+    (lib.hiPrio clang-tools)
+    gnumake
+    cmake
+    meson
+    ninja
+    pkg-config
+    gdb
+    valgrind
+    strace
+    ltrace
+    rustup
+    nodejs
+    nim
+    tree-sitter
+    jdk21
+
+    # --- Networking, Sync & Essential CLI Utilities ---
     nmap
+    netcat
+    i2pd
+    rsync
+    subversion
     glow
     mdcat
     bat

@@ -84,7 +84,8 @@
     ];
   };
 
-  # Pilote propriétaire NVIDIA
+  # Pilote propriétaire NVIDIA & serveur X11 (pour dwm / chadwm)
+  services.xserver.enable = true;
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
@@ -147,11 +148,54 @@
   console.keyMap = "fr";
 
   # ----------------------------------------------------------------------------
-  # 5. Desktop Environment: Niri, Hyprland, Mango & Display Manager
+  # 5. Desktop Environment: Niri, Hyprland, Mango, dwl, chadwm, dwm & SDDM
   # ----------------------------------------------------------------------------
   programs.niri.enable = true;
   programs.hyprland.enable = true;
   programs.mango.enable = true;
+
+  # Register custom Wayland (dwl) & X11 (chadwm, dwm) SDDM sessions (~/.local/bin)
+  services.displayManager.sessionPackages = [
+    (
+      (pkgs.runCommand "custom-wm-sessions" { } ''
+        mkdir -p $out/share/wayland-sessions $out/share/xsessions
+
+        cat > $out/share/wayland-sessions/dwl.desktop <<'EOF'
+        [Desktop Entry]
+        Name=dwl
+        Comment=dwm for Wayland
+        Exec=/bin/sh -lc 'export PATH="$HOME/.local/bin:$PATH"; exec dwl'
+        Type=Application
+        DesktopNames=dwl
+        EOF
+
+        cat > $out/share/xsessions/chadwm.desktop <<'EOF'
+        [Desktop Entry]
+        Name=chadwm
+        Comment=Dynamic window manager (chadwm)
+        Exec=/bin/sh -lc 'export PATH="$HOME/.local/bin:$PATH"; unset NIXOS_OZONE_WL; if [ -x "$HOME/.config/chadwm/scripts/run.sh" ]; then exec "$HOME/.config/chadwm/scripts/run.sh"; else exec chadwm; fi'
+        Type=Application
+        DesktopNames=chadwm
+        EOF
+
+        cat > $out/share/xsessions/dwm.desktop <<'EOF'
+        [Desktop Entry]
+        Name=dwm
+        Comment=Dynamic window manager (dwm)
+        Exec=/bin/sh -lc 'export PATH="$HOME/.local/bin:$PATH"; unset NIXOS_OZONE_WL; if [ -x "$HOME/.xinitrc" ]; then exec "$HOME/.xinitrc"; else exec dwm; fi'
+        Type=Application
+        DesktopNames=dwm
+        EOF
+      '').overrideAttrs
+      (_: {
+        passthru.providedSessions = [
+          "dwl"
+          "chadwm"
+          "dwm"
+        ];
+      })
+    )
+  ];
 
   # Wayland variables for Electron/Chromium and default browser
   environment.sessionVariables = {
@@ -272,6 +316,15 @@
       pcsclite
       curl
       libssh2
+      libGL
+      libGLU
+      freeglut
+      libx11
+      libxrandr
+      libxext
+      libxft
+      libxinerama
+      imlib2
     ];
   };
 
@@ -299,6 +352,7 @@
   services.udisks2.enable = true;
   services.upower.enable = true;
   programs.fish.enable = true;
+  programs.zsh.enable = true;
 
   # Automatic updating
   system.autoUpgrade.enable = true;
@@ -311,11 +365,16 @@
   nix.settings.auto-optimise-store = true;
 
   # ----------------------------------------------------------------------------
-  # 10. Fonts (Nerd Fonts & Icons for Waybar, Kitty, Neovim)
+  # 10. Fonts (Nerd Fonts, Terminus & Iosevka for Waybar, Kitty, Foot, st, dwm, chadwm)
   # ----------------------------------------------------------------------------
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
+    nerd-fonts.iosevka
+    nerd-fonts.terminess-ttf
     nerd-fonts.symbols-only
+    iosevka
+    terminus_font
+    terminus_font_ttf
     font-awesome
     noto-fonts
     noto-fonts-color-emoji

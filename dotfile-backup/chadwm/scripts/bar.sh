@@ -3,98 +3,78 @@
 # ^c$var^ = fg color
 # ^b$var^ = bg color
 
-# load Rosé Pine colors
-. "$HOME/.config/chadwm/scripts/bar_themes/rosepine"
+interval=0
 
-sep="^b$black^^c$muted^ | "
+# load colors
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/bar_themes/tundra"
 
-prev_total=0
-prev_idle=0
+cpu() {
+  cpu_val=$(grep -o "^[^ ]*" /proc/loadavg)
 
-# Seed initial CPU counters from /proc/stat
-read_cpu_stat() {
-  awk '/^cpu / {
-    idle = $5 + $6
-    total = $2 + $3 + $4 + $5 + $6 + $7 + $8 + $9
-    print total, idle
-    exit
-  }' /proc/stat
+  printf "^c$black^ ^b$green^ CPU"
+  printf "^c$white^ ^b$grey^ $cpu_val ^b$black^"
 }
 
-set -- $(read_cpu_stat)
-prev_total=${1:-0}
-prev_idle=${2:-0}
+pkg_updates() {
+  updates=$({ timeout 20 xbps-install -un 2>/dev/null || true; } | wc -l) # void
+
+  if [ -z "$updates" ] || [ "$updates" -eq 0 ]; then
+    printf "  ^c$green^    Fully Updated"
+  else
+    printf "  ^c$white^    $updates updates"
+  fi
+}
 
 battery() {
-  if [ -r /sys/class/power_supply/BAT1/capacity ]; then
-    bat_dir="/sys/class/power_supply/BAT1"
-  elif [ -r /sys/class/power_supply/BAT0/capacity ]; then
-    bat_dir="/sys/class/power_supply/BAT0"
-  else
-    return
-  fi
+  val="$(cat /sys/class/power_supply/BAT1/capacity)"
+  printf "^c$black^ ^b$red^ BAT"
+  printf "^c$white^ ^b$grey^ $val ^b$black^"
 
-  val="$(cat "$bat_dir/capacity")"
-  status="$(cat "$bat_dir/status" 2>/dev/null)"
-  if [ "$status" = "Charging" ]; then
-    printf "^b$black^^c$rose^BAT ^c$white^%s%%+" "$val"
-  elif [ "$val" -le 15 ]; then
-    printf "^b$black^^c$love^BAT ^c$love^%s%%" "$val"
-  else
-    printf "^b$black^^c$rose^BAT ^c$white^%s%%" "$val"
-  fi
 }
 
-ram() {
-  val=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {if (t>0) printf "%d", (t-a)*100/t; else print 0}' /proc/meminfo)
-  printf "^b$black^^c$rose^RAM ^c$white^%s%%" "$val"
+mem() {
+  printf "^c$red^^b$black^  "
+  printf "^c$red^ $(free -h | awk '/^Mem/ { print $3 }' | sed s/i//g)"
 }
 
-audio() {
-  vol=$(pamixer --get-volume-human 2>/dev/null)
-  if [ -z "$vol" ]; then
-    vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | awk 'NR==1 {for(i=1;i<=NF;i++) if($i ~ /%$/) {print $i; exit}}')
-  fi
-  if [ "$vol" = "muted" ]; then
-    printf "^b$black^^c$rose^VOL ^c$love^MUTE"
-  else
-    printf "^b$black^^c$rose^VOL ^c$white^%s" "${vol:-0%}"
-  fi
+wlan() {
+	case "$(cat /sys/class/net/wl*/operstate 2>/dev/null)" in
+	up) printf "^c$black^ ^b$blue^ 󰤨 ^d^%s" " ^c$blue^Connected" ;;
+	down) printf "^c$black^ ^b$blue^ 󰤭 ^d^%s" " ^c$blue^Disconnected" ;;
+	esac
 }
 
-bluetooth() {
-  if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
-    dev=$(bluetoothctl devices Connected 2>/dev/null | head -n 1 | cut -d ' ' -f 3-)
-    if [ -n "$dev" ]; then
-      printf "^b$black^^c$rose^BT ^c$white^%s" "$dev"
+volume() {
+    # Query PulseAudio/PipeWire via pamixer (or pactl)
+    if command -v pamixer >/dev/null 2>&1; then
+        mute=$(pamixer --get-mute)
+        vol=$(pamixer --get-volume)
     else
-      printf "^b$black^^c$rose^BT ^c$white^On"
+        mute=$(pactl get-sink-mute @DEFAULT_SINK@ | awk '{print $2}')
+        vol=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -Po '\d+(?=%)' | head -n 1)
     fi
-  else
-    printf "^b$black^^c$rose^BT ^c$white^Off"
-  fi
+
+    if [ "$mute" = "true" ] || [ "$mute" = "yes" ] || [ "$vol" -eq 0 ]; then
+        printf "^c#f38ba8^ 󰝟 Muted"
+    elif [ "$vol" -lt 35 ]; then
+        printf "^c#89b4fa^ 󰕿 %s%%" "$vol"
+    elif [ "$vol" -lt 70 ]; then
+        printf "^c#89b4fa^ 󰖀 %s%%" "$vol"
+    else
+        printf "^c#89b4fa^ 󰕾 %s%%" "$vol"
+    fi
 }
 
 clock() {
-  printf "^b$black^^c$rose^%s " "$(date '+%H:%M')"
+	printf "^c$black^ ^b$darkblue^ 󱑆 "
+	printf "^c$black^^b$blue^ $(date '+%H:%M')  "
 }
 
 while true; do
-  # Update CPU counters in the main shell (avoid subshell so prev_* persists)
-  set -- $(read_cpu_stat)
-  cur_total=${1:-0}
-  cur_idle=${2:-0}
-  diff_total=$((cur_total - prev_total))
-  diff_idle=$((cur_idle - prev_idle))
-  prev_total=$cur_total
-  prev_idle=$cur_idle
-  if [ "$diff_total" -gt 0 ]; then
-    cpu_pct=$(((diff_total - diff_idle) * 100 / diff_total))
-  else
-    cpu_pct=0
-  fi
-  cpu_str="^b$black^^c$rose^CPU ^c$white^${cpu_pct}%"
 
-  xsetroot -name " $(battery)${sep}$(ram)${sep}${cpu_str}${sep}$(audio)${sep}$(bluetooth)${sep}$(clock)"
-  sleep 1
+  [ $interval = 0 ] || [ $(($interval % 3600)) = 0 ] && updates=$(pkg_updates)
+  interval=$((interval + 1))
+
+  sleep 1 && xsetroot -name "$updates $(cpu) $(battery) $(mem) $(wlan) $(volume) $(clock)"
 done

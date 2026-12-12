@@ -2,15 +2,14 @@
 
 #include <X11/XF86keysym.h>
 
-
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
-static const unsigned int default_border = 1;   /* to switch back to default border after dynamic border resizing via keybinds */
+static const unsigned int default_border = 3;   /* to switch back to default border after dynamic border resizing via keybinds */
 static const unsigned int snap      = 32;       /* snap pixel */
-static const unsigned int gappih    = 5;       /* horiz inner gap between windows */
-static const unsigned int gappiv    = 5;       /* vert inner gap between windows */
-static const unsigned int gappoh    = 3;       /* horiz outer gap between windows and screen edge */
-static const unsigned int gappov    = 5;       /* vert outer gap between windows and screen edge */
+static const unsigned int gappih    = 10;       /* horiz inner gap between windows */
+static const unsigned int gappiv    = 10;       /* vert inner gap between windows */
+static const unsigned int gappoh    = 10;       /* horiz outer gap between windows and screen edge */
+static const unsigned int gappov    = 10;       /* vert outer gap between windows and screen edge */
 static const int smartgaps          = 0;        /* 1 means no outer gap when there is only one window */
 static const unsigned int systraypinning = 0;   /* 0: sloppy systray follows selected monitor, >0: pin systray to monitor X */
 static const unsigned int systrayspacing = 8;   /* systray spacing */
@@ -22,32 +21,27 @@ static const int showtab            = showtab_auto;
 static const int toptab             = 1;        /* 0 means bottom tab */
 static const int floatbar           = 1;        /* 1 means the bar will float(don't have padding),0 means the bar have padding */
 static const int topbar             = 1;        /* 0 means bottom bar */
-static const int horizpadbar        = 8;
-static const int vertpadbar         = 8;
+static const int horizpadbar        = 5;
+static const int vertpadbar         = 11;
 static const int vertpadtab         = 35;
 static const int horizpadtabi       = 15;
 static const int horizpadtabo       = 15;
 static const int scalepreview       = 4;
 static const int tag_preview        = 0;        /* 1 means enable, 0 is off */
 static const int colorfultag        = 1;        /* 0 means use SchemeSel for selected non vacant tag */
-static const char *upvol[]      = { "pactl", "set-sink-volume", "@DEFAULT_SINK@", "+1%",    NULL };
-static const char *downvol[]    = { "pactl", "set-sink-volume", "@DEFAULT_SINK@", "-1%",    NULL };
-static const char *mutevol[]    = { "pactl", "set-sink-mute",   "@DEFAULT_SINK@", "toggle", NULL };
-static const char *light_up[]   = { "brightnessctl", "set", "5%+", NULL };
-static const char *light_down[] = { "brightnessctl", "set", "5%-", NULL };
 static const int new_window_attach_on_end = 0; /*  1 means the new window will attach on the end; 0 means the new window will attach on the front,default is front */
 #define ICONSIZE 19   /* icon size */
 #define ICONSPACING 8 /* space between icon and title */
 
-static const char *fonts[]          = {"Terminus:size=12", "JetBrainsMono Nerd Font Mono:style:medium:size=20" };
+static const char *fonts[]          = {"Iosevka:style:medium:size=12" ,"JetBrainsMono Nerd Font Mono:style:medium:size=19" };
 
 // theme
-#include "themes/rosepine.h"
+#include "themes/nord.h"
 
 static const char *colors[][3]      = {
     /*                     fg       bg      border */
     [SchemeNorm]       = { gray3,   black,  gray2 },
-    [SchemeSel]        = { gray4,   blue,   blue  },
+    [SchemeSel]        = { gray4,   blue,   gray3  },
     [SchemeTitle]      = { white,   black,  black }, // active window title
     [TabSel]           = { blue,    gray2,  black },
     [TabNorm]          = { gray3,   black,  black },
@@ -57,22 +51,24 @@ static const char *colors[][3]      = {
     [SchemeTag3]       = { orange,  black,  black },
     [SchemeTag4]       = { green,   black,  black },
     [SchemeTag5]       = { pink,    black,  black },
-    [SchemeLayout]     = { blue,    black,  black },
+    [SchemeLayout]     = { green,   black,  black },
     [SchemeBtnPrev]    = { green,   black,  black },
     [SchemeBtnNext]    = { yellow,  black,  black },
     [SchemeBtnClose]   = { red,     black,  black },
 };
 
 /* tagging */
-//static char *tags[] = {"", "", "",  "", "",};
-static char *tags[] = {"1", "2", "3",  "4", "5",};
+static char *tags[] = {"", "",  "", "", "",};
 
+static const char* eww[] = { "eww", "-c", "/home/siduck/.config/chadwm/eww", "open" , "eww", NULL };
 
-static const char* eww[] = { "eww", "-c", "/home/mwx/.config/chadwm/eww", "open", "--toggle", "eww", NULL };
-
+static const Launcher launchers[] = {
+    /* command     name to display */
+    { eww,         "" },
+};
 
 static const int tagschemes[] = {
-    SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5, SchemeTag4
+    SchemeTag1, SchemeTag2, SchemeTag3, SchemeTag4, SchemeTag5
 };
 
 static const unsigned int ulinepad      = 5; /* horizontal padding between the underline and tag */
@@ -102,10 +98,25 @@ static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen win
 
 
 static const Layout layouts[] = {
-    { "[]=",      dwindle },    /* first entry is default */
-//    { "[@]=",    spiral  },    /* first entry is default */
+    /* symbol     arrange function */
+    { "[]=",      tile },    /* first entry is default */
+    { "[M]",      monocle },
+    { "[@]",      spiral },
+    { "[\\]",     dwindle },
+    { "H[]",      deck },
+    { "TTT",      bstack },
+    { "===",      bstackhoriz },
+    { "HHH",      grid },
+    { "###",      nrowgrid },
+    { "---",      horizgrid },
+    { ":::",      gaplessgrid },
+    { "|M|",      centeredmaster },
+    { ">M>",      centeredfloatingmaster },
+    { "><>",      NULL },    /* no layout function means floating behavior */
+    { NULL,       NULL },
 };
 
+/* key definitions */
 #define MODKEY Mod4Mask
 #define TAGKEYS(KEY,TAG) \
     { MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
@@ -113,142 +124,93 @@ static const Layout layouts[] = {
     { MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
     { MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
 
-
 /* helper for spawning shell commands in the pre dwm-5.0 fashion */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 /* commands */
+static const char *menucmd[]    = { "rofi", "-show", "drun", NULL };
+static const char *termcmd[]    = { "st", NULL };
+static const char *browser[]    = { "librewolf", NULL };
+static const char *spotifycmd[] = { "spotify", NULL };
+static const char *zoomcmd[]    = { "boomer", NULL };
+
+static const char *upvol[]      = { "sh", "-c", "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+", NULL };
+static const char *downvol[]    = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "1%-", NULL };
+static const char *mutevol[]    = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle", NULL };
+
+static const char *shotarea[] = {
+    "sh", "-c",
+    "mkdir -p ~/Pictures/screenshots && maim -s | tee ~/Pictures/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | xclip -selection clipboard -t image/png",
+    NULL
+};
+static const char *shotfull[] = {
+    "sh", "-c",
+    "mkdir -p ~/Pictures/screenshots && maim | tee ~/Pictures/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | xclip -selection clipboard -t image/png",
+    NULL
+};
 
 static const Key keys[] = {
+    /* modifier                     key                       function        argument */
+    { MODKEY,                       XK_r,                     spawn,          {.v = menucmd } },
+    { MODKEY,                       XK_Return,                spawn,          {.v = termcmd } },
+    { MODKEY,                       XK_b,                     spawn,          {.v = browser } },
+    { MODKEY,                       XK_n,                     spawn,          {.v = spotifycmd } },
+    { MODKEY,                       XK_z,                     spawn,          {.v = zoomcmd } },
+    { MODKEY,                       XK_p,                     togglebar,      {0} },
 
-  {0,             XF86XK_AudioLowerVolume,    spawn, {.v = downvol}},
-	{0,             XF86XK_AudioMute, spawn,    {.v = mutevol }},
-	{0,             XF86XK_AudioRaiseVolume,    spawn, {.v = upvol}},
-	{0,				XF86XK_MonBrightnessUp,     spawn,	{.v = light_up}},
-	{0,				XF86XK_MonBrightnessDown,   spawn,	{.v = light_down}},
+    { 0,                            XF86XK_AudioRaiseVolume,  spawn,          {.v = upvol } },
+    { 0,                            XF86XK_AudioLowerVolume,  spawn,          {.v = downvol } },
+    { 0,                            XF86XK_AudioMute,         spawn,          {.v = mutevol } },
 
-    // screenshot fullscreen and cropped
-    {MODKEY|ControlMask,                XK_u,       spawn,
-        SHCMD("maim | xclip -selection clipboard -t image/png")},
-    {MODKEY,                            XK_u,       spawn,
-        SHCMD("maim --select | xclip -selection clipboard -t image/png")},
+    { MODKEY|ShiftMask,             XK_q,                     killclient,     {0} },
 
-    { MODKEY|Mod1Mask,                  XK_w,       spawn,          SHCMD("feh --randomize --bg-fill ~/Pictures/Wallpapers*") },
+    { MODKEY,                       XK_j,                     focusstack,     {.i = +1 } },
+    { MODKEY,                       XK_k,                     focusstack,     {.i = -1 } },
+    { MODKEY,                       XK_i,                     incnmaster,     {.i = +1 } },
+    { MODKEY,                       XK_d,                     incnmaster,     {.i = -1 } },
+    { MODKEY,                       XK_h,                     setmfact,       {.f = -0.05} },
+    { MODKEY,                       XK_l,                     setmfact,       {.f = +0.05} },
+    { MODKEY|ShiftMask,             XK_Return,                zoom,           {0} },
+    { MODKEY,                       XK_Tab,                   view,           {0} },
+    { MODKEY,                       XK_t,                     setlayout,      {.v = &layouts[0]} },
+    { MODKEY,                       XK_f,                     setlayout,      {.v = &layouts[13]} },
+    { MODKEY,                       XK_m,                     setlayout,      {.v = &layouts[1]} },
+    { MODKEY,                       XK_space,                 setlayout,      {0} },
+    { MODKEY|ShiftMask,             XK_space,                 togglefloating, {0} },
+    { MODKEY,                       XK_0,                     view,           {.ui = ~0 } },
+    { MODKEY|ShiftMask,             XK_0,                     tag,            {.ui = ~0 } },
+    { MODKEY,                       XK_comma,                 focusmon,       {.i = -1 } },
+    { MODKEY,                       XK_period,                focusmon,       {.i = +1 } },
+    { MODKEY|ShiftMask,             XK_comma,                 tagmon,         {.i = -1 } },
+    { MODKEY|ShiftMask,             XK_period,                tagmon,         {.i = +1 } },
 
-    { MODKEY,                           XK_r,       spawn,          SHCMD("rofi -show drun") },
+    { 0,                            XK_Print,                 spawn,          {.v = shotarea } },
+    { MODKEY,                       XK_Print,                 spawn,          {.v = shotfull } },
+    { MODKEY|ShiftMask,             XK_s,                     spawn,          {.v = shotarea } },
 
-    { MODKEY,                           XK_Return,  spawn,          SHCMD("kitty")},
-    { MODKEY,                           XK_y,       spawn,          SHCMD("Yazi") },
-    
-    { MODKEY,                           XK_b,       spawn,          SHCMD("librewolf") },
-    { MODKEY,                           XK_n,       spawn,          SHCMD("spotify") },
+    TAGKEYS(                        XK_1,                                     0)
+    TAGKEYS(                        XK_2,                                     1)
+    TAGKEYS(                        XK_3,                                     2)
+    TAGKEYS(                        XK_4,                                     3)
+    TAGKEYS(                        XK_5,                                     4)
+    TAGKEYS(                        XK_6,                                     5)
+    TAGKEYS(                        XK_7,                                     6)
+    TAGKEYS(                        XK_8,                                     7)
+    TAGKEYS(                        XK_9,                                     8)
 
-
-    // toggle stuff
-    { MODKEY,                           XK_p,       togglebar,      {0} },
-    { MODKEY|ControlMask,               XK_t,       togglegaps,     {0} },
-    { MODKEY,                           XK_v,       togglefloating, {0} },
-    { MODKEY,                           XK_f,       togglefullscr,  {0} },
-
-    { MODKEY|ControlMask,               XK_w,       tabmode,        { -1 } },
-    { MODKEY,                           XK_k,    focusstack,     {.i = +1 } },
-    { MODKEY,                           XK_j,    focusstack,     {.i = -1 } },
-    { MODKEY,                           XK_i,       incnmaster,     {.i = +1 } },
-    { MODKEY,                           XK_d,       incnmaster,     {.i = -1 } },
-
-    // shift view
-//    { MODKEY,                           XK_Left,    shiftview,      {.i = -1 } },
-//    { MODKEY,                           XK_Right,   shiftview,      {.i = +1 } },
-
-    // change m,cfact sizes 
-    { MODKEY,                           XK_h,       setmfact,       {.f = -0.05} },
-    { MODKEY,                           XK_l,       setmfact,       {.f = +0.05} },
-    { MODKEY|ShiftMask,                 XK_h,       setcfact,       {.f = +0.25} },
-    { MODKEY|ShiftMask,                 XK_l,       setcfact,       {.f = -0.25} },
-    { MODKEY|ShiftMask,                 XK_o,       setcfact,       {.f =  0.00} },
-
-
-    { MODKEY|ShiftMask,                 XK_k,       movestack,      {.i = +1 } },
-    { MODKEY|ShiftMask,                 XK_j,       movestack,      {.i = -1 } },
-    { MODKEY|ShiftMask,                 XK_Return,  zoom,           {0} },
-    { MODKEY,                           XK_Tab,     view,           {0} },
-
-    // overall gaps
-    { MODKEY|ControlMask,               XK_i,       incrgaps,       {.i = +1 } },
-    { MODKEY|ControlMask,               XK_d,       incrgaps,       {.i = -1 } },
-
-    // inner gaps
-    { MODKEY|ShiftMask,                 XK_i,       incrigaps,      {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_i,       incrigaps,      {.i = -1 } },
-
-    // outer gaps
-    { MODKEY|ControlMask,               XK_o,       incrogaps,      {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_o,       incrogaps,      {.i = -1 } },
-
-    // inner+outer hori, vert gaps 
-    { MODKEY|ControlMask,               XK_6,       incrihgaps,     {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_6,       incrihgaps,     {.i = -1 } },
-    { MODKEY|ControlMask,               XK_7,       incrivgaps,     {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_7,       incrivgaps,     {.i = -1 } },
-    { MODKEY|ControlMask,               XK_8,       incrohgaps,     {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_8,       incrohgaps,     {.i = -1 } },
-    { MODKEY|ControlMask,               XK_9,       incrovgaps,     {.i = +1 } },
-    { MODKEY|ControlMask|ShiftMask,     XK_9,       incrovgaps,     {.i = -1 } },
-
-    { MODKEY|ControlMask|ShiftMask,     XK_d,       defaultgaps,    {0} },
-
-    // layout
-    { MODKEY,                           XK_t,       setlayout,      {.v = &layouts[0]} },
-    { MODKEY|ShiftMask,                 XK_f,       setlayout,      {.v = &layouts[1]} },
-    { MODKEY,                           XK_m,       setlayout,      {.v = &layouts[2]} },
-    { MODKEY|ControlMask,               XK_g,       setlayout,      {.v = &layouts[10]} },
-    { MODKEY|ControlMask|ShiftMask,     XK_t,       setlayout,      {.v = &layouts[13]} },
-    { MODKEY,                           XK_space,   setlayout,      {0} },
-    { MODKEY|ControlMask,               XK_comma,   cyclelayout,    {.i = -1 } },
-    { MODKEY|ControlMask,               XK_period,  cyclelayout,    {.i = +1 } },
-    { MODKEY,                           XK_0,       view,           {.ui = ~0 } },
-    { MODKEY|ShiftMask,                 XK_0,       tag,            {.ui = ~0 } },
-    { MODKEY,                           XK_comma,   focusmon,       {.i = -1 } },
-    { MODKEY,                           XK_period,  focusmon,       {.i = +1 } },
-    { MODKEY|ShiftMask,                 XK_comma,   tagmon,         {.i = -1 } },
-    { MODKEY|ShiftMask,                 XK_period,  tagmon,         {.i = +1 } },
-
-    // change border size
-    { MODKEY|ShiftMask,                 XK_minus,   setborderpx,    {.i = -1 } },
-    { MODKEY|ShiftMask,                 XK_p,       setborderpx,    {.i = +1 } },
-    { MODKEY|ShiftMask,                 XK_w,       setborderpx,    {.i = default_border } },
-
-    // kill dwm
-    { MODKEY|ControlMask,               XK_q,       spawn,        SHCMD("killall bar.sh chadwm") },
-
-    // kill window
-    { MODKEY,                           XK_q,       killclient,     {0} },
-
-    // restart
-    { MODKEY|ShiftMask,                 XK_r,       restart,           {0} },
-
-    // hide & restore windows
-    { MODKEY,                           XK_e,       hidewin,        {0} },
-    { MODKEY|ShiftMask,                 XK_e,       restorewin,     {0} },
-
-    TAGKEYS(                            XK_1,                       0)
-    TAGKEYS(                            XK_2,                       1)
-    TAGKEYS(                            XK_3,                       2)
-    TAGKEYS(                            XK_4,                       3)
-    TAGKEYS(                            XK_5,                       4)
-    TAGKEYS(                            XK_6,                       5)
-    TAGKEYS(                            XK_7,                       6)
-    TAGKEYS(                            XK_8,                       7)
-    TAGKEYS(                            XK_9,                       8)
+    { MODKEY|ShiftMask,             XK_r,                     restart,        {0} },
+    { MODKEY|ShiftMask,             XK_e,                     spawn,          SHCMD("pkill -f 'chadwm/scripts/bar.sh'; pkill -x chadwm") },
+    { ControlMask|Mod1Mask,         XK_BackSpace,             spawn,          SHCMD("pkill -f 'chadwm/scripts/bar.sh'; pkill -x chadwm") },
 };
 
 /* button definitions */
 /* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
 static const Button buttons[] = {
     /* click                event mask      button          function        argument */
+    { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
+    { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
-    { ClkStatusText,        0,              Button1,        spawn,          SHCMD("blueman-manager") },
-    { ClkStatusText,        0,              Button2,        spawn,          SHCMD("kitty") },
+    { ClkStatusText,        0,              Button2,        spawn,          SHCMD("st") },
 
     /* Keep movemouse? */
     /* { ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} }, */

@@ -1,0 +1,83 @@
+#!/usr/bin/env fish
+
+function mod_time
+    echo ""(date "+%H:%M")
+end
+
+function mod_battery
+    for cap_file in /sys/class/power_supply/BAT*/capacity
+        if test -f "$cap_file"
+            set -l cap (cat "$cap_file")
+            set -l stat (cat (dirname "$cap_file")/status)
+            if test "$stat" = "Charging"
+                echo "CHG $cap%"
+            else
+                echo "BAT $cap%"
+            end
+            return
+        end
+    end
+    echo "PLG AC"
+end
+
+function mod_volume
+    if command -q wpctl
+        set -l out (wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+        if test -z "$out"
+            echo " N/A"
+        else if string match -q "*MUTED*" "$out"
+            echo " MUTE"
+        else
+            set -l raw (string match -r '[0-9.]+' "$out")
+            if test -n "$raw"
+                set -l vol (math "round($raw * 100)")
+                echo "VOL $vol%"
+            else
+                echo " N/A"
+            end
+        end
+    else if command -q pamixer
+        if test (pamixer --get-mute) = "true"
+            echo "MUTE"
+        else
+            echo " VOL"(pamixer --get-volume)"%"
+        end
+    end
+end
+
+function mod_mem
+    awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf " MEM %.1fG\n", (t-a)/1048576}' /proc/meminfo
+end
+
+function mod_cpu
+    # Reads two 0.2s snapshots from /proc/stat for accurate real-time CPU load
+    set -l s1 (awk '/^cpu / {print $2+$3+$4+$5+$6+$7+$8, $5}' /proc/stat | string split ' ')
+    sleep 0.2
+    set -l s2 (awk '/^cpu / {print $2+$3+$4+$5+$6+$7+$8, $5}' /proc/stat | string split ' ')
+    set -l total (math "$s2[1] - $s1[1]")
+    set -l idle (math "$s2[2] - $s1[2]")
+    if test "$total" -gt 0
+        set -l usage (math "round(100 * ($total - $idle) / $total)")
+        echo "CPU $usage%"
+    else
+        echo "CPU 0%"
+    end
+end
+
+function build_status
+    set -l status_line (string join " │ " \
+        (mod_cpu) \
+        (mod_mem) \
+        (mod_battery) \
+        (mod_time))
+    echo " $status_line "
+end
+
+if test "$argv[1]" = "--once"
+    build_status
+    exit 0
+end
+
+while xsetroot -name (build_status) 2>/dev/null
+    sleep 1
+end

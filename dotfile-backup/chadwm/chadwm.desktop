@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=chadwm
+Comment=Dynamic window manager (chadwm)
+Exec=/home/mwx/dev/thirdparty/chadwm/scripts/run.sh
+Type=Application
+DesktopNames=chadwm

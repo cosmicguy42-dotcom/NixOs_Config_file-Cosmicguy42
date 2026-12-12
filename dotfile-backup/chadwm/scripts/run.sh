@@ -1,24 +1,24 @@
 #!/bin/sh
-
 export PATH="$HOME/.local/bin:$PATH"
-
+export NO_AT_BRIDGE=1
 unset NIXOS_OZONE_WL
 
-[ -f "$HOME/.config/chadwm/.Xresources" ] && xrdb -merge "$HOME/.config/chadwm/.Xresources"
-[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-launch >/dev/null 2>&1; then
+    eval $(dbus-launch --sh-syntax --exit-with-session)
+fi
 
+# Start PipeWire audio server only if not already managed by systemd
+if ! pgrep -x pipewire >/dev/null 2>&1; then
+    pipewire &
+fi
 
-picom --config ~/.config/picom/picom.conf &
+feh --bg-fill "$HOME/Pictures/wallpaper/flowers-18.jpg" &
 
-feh --bg-fill "$HOME/Pictures/Wallpaper/flowering-rain.png" &
-~/.fehbg &
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
+pkill -f 'chadwm/scripts/bar.sh' 2>/dev/null
+dash "$SCRIPT_DIR/bar.sh" &
 
-setxkbmap -layout us,fr -option "" -option grp:alt_shift_toggle
-xset r rate 200 50 &
-picom &
-dunst &
-nm-applet &
-
-dash "$HOME/.config/chadwm/scripts/bar.sh" &
-while type chadwm >/dev/null 2>&1; do chadwm && continue || break; done
+while command -v chadwm >/dev/null 2>&1; do
+    chadwm && continue || break
+done
