@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Launch or focus the Wi-Fi TUI panel (impala on iwd, nmtui fallback)
+
+set -euo pipefail
+
+APP_ID="tui.floating.wifi"
+
+rfkill unblock wifi 2>/dev/null || true
+
+# Focus existing popup window in Niri if already open
+if [[ -n "${NIRI_SOCKET:-}" ]] && command -v niri >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+    existing_id="$(niri msg -j windows 2>/dev/null | jq -r --arg app "$APP_ID" '.[] | select(.app_id == $app) | .id' | head -n 1 || true)"
+    if [[ -n "$existing_id" ]]; then
+        exec niri msg action focus-window --id "$existing_id"
+    fi
+fi
+
+if command -v impala >/dev/null 2>&1 && systemctl is-active --quiet iwd; then
+    exec kitty --class "$APP_ID" --title "Wi-Fi" -e impala
+else
+    exec kitty --class "$APP_ID" --title "Wi-Fi" -e nmtui
+fi

@@ -6,7 +6,7 @@
 local M = {}
 
 M.base46 = {
-	theme = "chadtain",
+	theme = "ashes",
 
 	-- hl_override = {
 	-- 	Comment = { italic = true },

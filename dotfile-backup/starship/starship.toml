@@ -1,27 +1,27 @@
-format = """
-(fg: #000000 bg:#89b4fa)\
-$directory\
-$character\
-(bg:#89b4fa) """
+[cmd_duration]
+disabled = true
 
-
-[username]
-show_always = false
-style_user = "bg:#1e1e2e fg:#cdd6f4"
-style_root = "bg:#1e1e2e fg:#f38ba8"
-format = '[$user ]($style)'
-
-[hostname]
-ssh_only = false
-style = "bg:#89b4fa fg:#1e1e2e bold"
-format = '[ $hostname ]($style)'
+[time]
+disabled = true
 
 [directory]
-style = "bg:#89b4fa fg:#1e1e2e bold"
-format = "[ $path ]($style)"
-truncation_length = 3
+truncate_to_repo = false
+truncation_length = 4
+truncation_symbol = "…/"
 
-[character]
-success_symbol = "[❯](bg:#89b4fa fg:#1e1e2e bold)"
-error_symbol = "[❯](bg:#f38ba8 fg:#1e1e2e bold)"
-format = "$symbol"
+[git_branch]
+truncation_length = 12
+truncation_symbol = "…"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+conflicted = "="
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"

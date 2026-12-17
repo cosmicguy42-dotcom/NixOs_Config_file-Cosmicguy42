@@ -7,47 +7,6 @@
 let
   zen-browser-pkg = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
   helium-pkg = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  noctalia-shell-pkg = (pkgs.noctalia-shell.override {
-    noctalia-qs = pkgs.noctalia-qs.overrideAttrs (old: {
-      postPatch = (old.postPatch or "") + ''
-        echo '#include "monitor.hpp"' >> src/wayland/hyprland/ipc/connection.hpp
-        echo '#include "workspace.hpp"' >> src/wayland/hyprland/ipc/connection.hpp
-        echo '#include "hyprland_toplevel.hpp"' >> src/wayland/hyprland/ipc/connection.hpp
-        echo '#include "monitor.hpp"' >> src/x11/i3/ipc/controller.hpp
-        echo '#include "workspace.hpp"' >> src/x11/i3/ipc/controller.hpp
-        echo '#include "metadata.hpp"' >> src/services/pipewire/defaults.hpp
-        echo '#include "node.hpp"' >> src/services/pipewire/defaults.hpp
-        echo '#include "node.hpp"' >> src/services/pipewire/device.hpp
-        echo '#include "qml.hpp"' >> src/services/pipewire/peak.hpp
-        echo '#include "qml.hpp"' >> src/services/pipewire/spectrum.hpp
-      '';
-    });
-  }).overrideAttrs (old: {
-    # Fix Qt 6.12 collision between QtQuick.Color (QQuickColor) and qs.Commons.Color
-    postPatch = (old.postPatch or "") + ''
-      mv Commons/Color.qml Commons/NColor.qml
-      find . -name '*.qml' -exec sed -i -E \
-        -e 's/\bColor\.(m[A-Z]|resolve|smartAlpha|adaptiveOpacity|colorKeyModel|isTransitioning)/NColor.\1/g' \
-        -e 's/\btarget: Color\b/target: NColor/g' \
-        {} +
-
-      # Remove background pill/box around workspace numbers and color text instead
-      sed -i -E \
-        -e '/^    color: \{$/,/^    \}$/c\    color: "transparent"' \
-        -e 's/NColor\.mOnHover/NColor.mHover/g' \
-        -e 's/NColor\.mOnError/NColor.mError/g' \
-        -e 's/NColor\.resolveOnColorKey\(focusedColor\)/NColor.resolveColorKey(focusedColor)/g' \
-        -e 's/NColor\.resolveOnColorKey\(occupiedColor\)/NColor.resolveColorKey(occupiedColor)/g' \
-        -e 's/NColor\.resolveOnColorKey\(emptyColor\)/Qt.alpha(NColor.resolveColorKey(emptyColor), 0.4)/g' \
-        -e 's/visible: effectsActive && workspace\.isFocused/visible: false/g' \
-        Modules/Bar/Extras/WorkspacePill.qml
-
-      # Disable 2.2x active pill width/height expansion
-      sed -i -E \
-        -e 's/const factor = isActive \? 2\.2 : 1;/const factor = 1;/g' \
-        Modules/Bar/Widgets/Workspace.qml
-    '';
-  });
 in
 {
   home.username = "mwx";
@@ -89,10 +48,17 @@ in
     pipes
     pipes-rs
     bluetui
+    impala
     ttyper
     fastfetch
 
     # --- Code & Text Editors ---
+    neovim
+    (pkgs.runCommand "neovim-vi-aliases" {} ''
+      mkdir -p $out/bin
+      ln -s ${pkgs.neovim}/bin/nvim $out/bin/vi
+      ln -s ${pkgs.neovim}/bin/nvim $out/bin/vim
+    '')
     emacs-pgtk
     vscodium
 
@@ -109,7 +75,7 @@ in
     starship
 
     # --- Hypr / Niri / Wayland Desktop Ecosystem ---
-    noctalia-shell-pkg
+    noctalia
     quickshell
     hyprpicker
     xwayland-satellite       # XWayland outside-of-process bridge for Niri
@@ -218,12 +184,10 @@ in
   ];
 
   # ----------------------------------------------------------------------------
-  # Editor Preferences (Neovim default, keeps ~/.config/nvim free for custom configs)
+  # Editor Preferences (installed via home.packages so HM never overwrites ~/.config/nvim/init.lua)
   # ----------------------------------------------------------------------------
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    VISUAL = "nvim";
   };
 }

@@ -1,175 +1,96 @@
-/* Aquarium theme (from NvChad base46 aquarium.lua) */
-@define-color bg        #20202A;
-@define-color bg_dark   #1c1c26;
-@define-color bg_alt    #262630;
-@define-color bg_hover  #34343e;
-@define-color border    #3D4059;
-@define-color fg        #ced4df;
-@define-color fg_dim    #bac0cb;
-@define-color fg_muted  #63718b;
-@define-color red       #ebb9b9;
-@define-color orange    #e8cca7;
-@define-color yellow    #e6dfb8;
-@define-color green     #b1dba4;
-@define-color teal      #AEDCB7;
-@define-color cyan      #b8dceb;
-@define-color blue      #a3b8ef;
-@define-color purple    #f6bbe7;
+/* Waybar layout & styling with Aquarium theme colors */
+@define-color background #20202A;
+@define-color foreground #ced4df;
 
 * {
-    /*font-family: "JetBrainsMono Nerd Font", monospace; */
-    font-family: "Terminus";
-    font-weight: bold;
-    font-size: 14px;
-    border: none;
-    border-radius: 0px;
-    min-height: 0px;
+  background-color: @background;
+  color: @foreground;
+
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 12px;
 }
 
-window#waybar {
-    background-color: @bg;
-    color: @fg;
-    border-bottom: 1px solid @border;
-    transition: background-color 0.3s ease;
+.modules-left {
+  margin-left: 8px;
 }
 
-.modules-left,
-.modules-center,
 .modules-right {
-    padding: 0px 0px;
+  margin-right: 8px;
 }
 
 #workspaces button,
 #tags button {
-    padding-right: 5px;
-    padding-left: 3px;
-    margin: 0px;
-    color: @fg_dim;
-    background-color: transparent;
-    box-shadow: none;
+  all: initial;
+  padding: 0 6px;
+  margin: 0 1.5px;
+  min-width: 9px;
+  color: @foreground;
+  background-color: transparent;
+}
+
+#workspaces button label,
+#tags button label {
+  background-color: transparent;
+  color: @foreground;
 }
 
 #workspaces button.empty,
-#workspaces button.hidden,
 #tags button:not(.occupied):not(.focused) {
-    color: @fg_muted;
-    opacity: 0.45;
+  opacity: 0.5;
 }
 
-#workspaces button:hover,
-#tags button:hover {
-    color: @fg;
-    opacity: 1;
-    background: @bg_hover;
+#workspaces button.urgent label,
+#tags button.urgent label {
+  color: #ebb9b9;
 }
 
-#workspaces button.active,
-#workspaces button.focused,
-#tags button.focused {
-    background: @bg_alt;
-    color: @cyan;
-    border-bottom: 2px solid @cyan;
-}
-
-#workspaces button.urgent,
-#tags button.urgent {
-    color: @red;
-    border-bottom: 2px solid alpha(@red, 0.85);
-    animation: blink 0.8s step-end infinite;
-}
-
-#window {
-    padding: 0px 5px;
-    color: @fg;
-}
-
-#clock,
-#custom-dnd,
-#language,
-#bluetooth,
-#network,
-#pulseaudio,
-#backlight,
-#battery,
 #cpu,
 #memory,
-#tray,
-#custom-power {
-    padding: 0px 6px;
-    color: @fg;
+#battery,
+#pulseaudio,
+#custom-launcher {
+  min-width: 12px;
+  margin: 0 7.5px;
 }
 
-#clock {
-    font-size: 14px;
-    color: @fg;
-}
-
-#cpu {
-    color: @blue;
-}
-
-#memory {
-    color: @purple;
+#tray {
+  margin-right: 16px;
 }
 
 #bluetooth {
-    color: @cyan;
+  margin-right: 17px;
 }
 
 #network {
-    color: @teal;
+  margin-right: 13px;
 }
 
-#pulseaudio {
-    color: @yellow;
-}
-
-#battery {
-    color: @green;
-    background-color: @bg_alt;
-    border-radius: 0px;
-    margin: 4px 0;
-    padding: 0px 10px;
-}
-
-#battery.charging,
-#battery.plugged {
-    color: @teal;
-}
-
-#battery.warning:not(.charging) {
-    color: @orange;
-}
-
-#battery.critical:not(.charging) {
-    color: @red;
-    animation: blink 1s step-end infinite;
-}
-
-#cpu.warning,
-#memory.warning {
-    color: @orange;
-}
-
-#cpu.critical,
-#memory.critical {
-    color: @red;
-}
-
-#pulseaudio.muted {
-    color: @red;
-}
-
-#network.disconnected {
-    color: alpha(@fg_muted, 0.70);
-}
-
-#custom-power {
-    color: @red;
+#custom-expand-icon {
+  margin-right: 18px;
 }
 
 tooltip {
-    background-color: @bg_dark;
-    border: 1px solid @border;
-    color: @fg;
+  padding: 2px;
+  background-color: @background;
+  border: 1px solid #3D4059;
+}
+
+tooltip label {
+  color: @foreground;
+}
+
+#clock {
+  margin-left: 8.75px;
+}
+
+#battery.critical:not(.charging),
+#memory.critical {
+  color: #ebb9b9;
+}
+
+.hidden {
+  opacity: 0;
 }

@@ -9,7 +9,7 @@
 input {
     keyboard {
         xkb {
-            layout "us,fr"
+            layout "us"
             options "grp:alt_shift_toggle"
         }
 
@@ -245,9 +245,9 @@ layout {
 }
 
 
-//spawn-at-startup "waybar"
-//spawn-at-startup "waypaper" "--restore"
-spawn-at-startup "noctalia-shell"
+spawn-at-startup "waybar"
+spawn-at-startup "waypaper" "--restore"
+//spawn-at-startup "noctalia-shell"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -346,13 +346,13 @@ window-rule {
 window-rule {
     match app-id=r#"^kitty$"# is-active=false
 
-    opacity 0.85
+    opacity 0.80
 }
 
 window-rule {
     match app-id=r#"^kitty$"# is-active=true
 
-    opacity 0.8
+    opacity 0.83
 }
 
 window-rule {
@@ -363,7 +363,6 @@ window-rule {
 
 window-rule {
     match app-id=r#"^kitty$"#
-    match app-id=r#"^emacs$"#
     background-effect {
         blur true
 	xray false
@@ -379,6 +378,15 @@ window-rule {
     border {
         off
     }
+}
+
+// Centered floating TUI popups (impala, nmtui, bluetui, btop, etc.)
+window-rule {
+    match app-id=r#"^tui\.floating\."#
+    open-floating true
+    default-column-width { fixed 875; }
+    default-window-height { fixed 600; }
+    opacity 0.96
 }
 
 overview {
@@ -403,6 +411,7 @@ binds {
     // Mod-Shift-/, which is usually the same as Mod-?,
     // shows a list of important hotkeys.
     Mod+Shift+Slash { show-hotkey-overlay; }
+    Super+Shift+Q { close-window; }
 
     Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+T hotkey-overlay-title="Open config" { spawn-sh "kitty -- nvim ~/.config/niri/config.kdl"; }

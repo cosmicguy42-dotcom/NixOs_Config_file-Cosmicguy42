@@ -382,6 +382,12 @@
     orbitron
   ];
 
+  fonts.fontconfig.defaultFonts = {
+    monospace = [ "JetBrainsMono Nerd Font" "Symbols Nerd Font Mono" "Noto Color Emoji" ];
+    sansSerif = [ "JetBrainsMono Nerd Font" "Symbols Nerd Font" "Noto Color Emoji" ];
+    serif = [ "JetBrainsMono Nerd Font" "Symbols Nerd Font" "Noto Color Emoji" ];
+  };
+
   # ----------------------------------------------------------------------------
   # 11. NixOS System Release Version
   # ----------------------------------------------------------------------------

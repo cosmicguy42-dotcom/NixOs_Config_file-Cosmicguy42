@@ -418,3 +418,12 @@ hl.window_rule({
 	float = true,
 	border_size = 0,
 })
+
+-- Floating TUI popups (impala, nmtui, bluetui, btop, etc.)
+hl.window_rule({
+	name = "tui-floating",
+	match = { class = "^tui\\.floating\\." },
+	float = true,
+	center = true,
+	size = "875 600",
+})
