@@ -1,0 +1,131 @@
+#!/usr/bin/env fish
+# ==============================================================================
+# dwm-bar — Plain status for default dwm bar with all right-side modules
+# ==============================================================================
+
+set -g PREV_TOTAL 0
+set -g PREV_IDLE 0
+
+function mod_temp
+    set -l temp_file /sys/class/thermal/thermal_zone5/temp
+    if not test -f "$temp_file"
+        set temp_file /sys/class/thermal/thermal_zone0/temp
+    end
+    if test -f "$temp_file"
+        set -l raw (cat "$temp_file" 2>/dev/null)
+        set -l deg (math "round($raw / 1000)")
+        echo "TEMP $deg°"
+    end
+end
+
+function mod_cpu
+    set -l stats (awk '/^cpu / {print $2+$3+$4+$5+$6+$7+$8, $5}' /proc/stat | string split ' ')
+    set -l total $stats[1]
+    set -l idle $stats[2]
+    set -l usage 0
+    if test "$PREV_TOTAL" -gt 0
+        set -l dt (math "$total - $PREV_TOTAL")
+        set -l di (math "$idle - $PREV_IDLE")
+        if test "$dt" -gt 0
+            set usage (math "round(100 * ($dt - $di) / $dt)")
+        end
+    end
+    set -g PREV_TOTAL $total
+    set -g PREV_IDLE $idle
+    echo "CPU $usage%"
+end
+
+function mod_mem
+    set -l pct (awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t-a)*100/t}' /proc/meminfo)
+    echo "RAM $pct%"
+end
+
+function mod_disk
+    set -l pct (df -P / | awk 'NR==2 {gsub("%",""); print $5}')
+    echo "/ $pct%"
+end
+
+function mod_battery
+    for cap_file in /sys/class/power_supply/BAT*/capacity
+        if test -f "$cap_file"
+            set -l cap (cat "$cap_file")
+            set -l stat (cat (dirname "$cap_file")/status)
+            set -l icon "BAT"
+            if test "$stat" = "Charging"
+                set icon "CHG"
+            else if test "$stat" = "Full"
+                set icon "FULL"
+            end
+            echo "$icon $cap%"
+            return
+        end
+    end
+    echo "AC"
+end
+
+function mod_audio
+    if command -q wpctl
+        set -l out (wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+        if string match -q "*MUTED*" "$out"
+            echo "VOL MUTED"
+            return
+        end
+        set -l raw (string match -r '[0-9.]+' "$out")
+        set -l vol 50
+        if test -n "$raw"
+            set vol (math "round($raw * 100)")
+        end
+        echo "VOL $vol%"
+    end
+end
+
+function mod_net
+    for op in /sys/class/net/wl*/operstate
+        if test -f "$op" -a (cat "$op") = "up"
+            echo "WIFI"
+            return
+        end
+    end
+    for op in /sys/class/net/en*/operstate /sys/class/net/eth*/operstate
+        if test -f "$op" -a (cat "$op") = "up"
+            echo "ETH"
+            return
+        end
+    end
+    echo "NET DOWN"
+end
+
+function mod_bt
+    if command -q rfkill
+        set -l bt (rfkill list bluetooth 2>/dev/null)
+        if string match -q "*Soft blocked: yes*" "$bt"; or string match -q "*Hard blocked: yes*" "$bt"
+            echo "BLUE OFF"
+            return
+        end
+    end
+    echo "BLUE ON"
+end
+
+function mod_clock
+    LC_TIME=en_FR.UTF-8 date "+%a %b %e  %I:%M "
+end
+
+
+function build_status
+    set -l stats (string join " · " (mod_cpu) (mod_mem) (mod_disk) (mod_battery) (mod_audio) (mod_net) (mod_bt))
+    set -l line (string join " │ " (mod_temp) "$stats" (mod_clock))
+    echo " $line "
+end
+
+# Prime CPU baseline
+mod_cpu >/dev/null
+sleep 0.15
+
+if test "$argv[1]" = "--once"
+    build_status
+    exit 0
+end
+
+while xsetroot -name (build_status) 2>/dev/null
+    sleep 1
+end
